@@ -174,9 +174,15 @@ function getCategoryColor(key: string): string {
             <!-- Day columns with absolute-positioned blocks -->
             {schedule.map(day => {
               // Group overlapping sessions to assign sub-columns
+              // Minutengenau: eine Stunde = 96px (zwei Raster-Zeilen a 48px),
+              // damit auch Zeiten wie 17:45 richtig enden.
+              const toPx = (t: string) => {
+                const [h, m] = t.split(':').map(Number);
+                return ((h - 16) * 60 + m) * 1.6;
+              };
               const positioned = day.sessions.map(s => {
-                const top = ((parseInt(s.from.split(':')[0]) - 16) * 2 + Math.round(parseInt(s.from.split(':')[1]) / 30)) * 48;
-                const bottom = ((parseInt(s.to.split(':')[0]) - 16) * 2 + Math.round(parseInt(s.to.split(':')[1]) / 30)) * 48;
+                const top = toPx(s.from);
+                const bottom = toPx(s.to);
                 return { ...s, top, height: bottom - top };
               });
 
